@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Biocírculo · Programación y Flota en Línea v3</title>
+<title>Biocírculo · Programación y Flota en Línea v3.3</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script type="text/javascript" src="https://me.kes.v2.scr.kaspersky-labs.com/7EA5E9BB-55E1-4C31-9C21-4943DDFED2E4/main.js?attr=veiFYOEjr-1jlOAivVQ2c_3bWS2yDkR4-4oXi9OW5DE2wJimeBMjuAcfqVdPVBKusSIARlEXiMbo4HmMyEE2xyTBgrDoyinqoilPzSmctdiaMoLxR0hTdYwWlu8wXf3Cf2Vh5TspBjEr4gtHco9q1YkjnwGRiZcJOUcdsdnHjPhECx8TXaakp-PigUK7RHwwjP7RJxI52uuj0eQ5ya3dxQUZRqLgvxB1b55fgIOtfzIW30Z7s7IpdCxqhsv3LHVyesqDwfoh592Z-5n355kU6o-9CEboGEZ2j13kSiEi3H13JTxVzb3wrGAa8olRKS7DkpDKK6XwoGtPeOFr4R_ihjvEopQgxxXydoymZ5RBjrSsAsxB3Ke5DXzGSYNWloWg" charset="UTF-8"></script><script type="text/javascript" src="https://me.kes.v2.scr.kaspersky-labs.com/7EA5E9BB-55E1-4C31-9C21-4943DDFED2E4/main.js?attr=sY8-3pIAVCXYN1EZLR8MaOEzR4NaxZGypHdR-9dW4WH4JAhkD5Y-l8CAxqD8fzxz06kjJtjpR4bGtTreYqN0RF5w9GFOR8GB01Xtf3MOlIp59sisWW2CSZHmz4b61Gu2PFi7kINbFM6cita6LctAxED2K42OHGvjAQ81M0rFUsL04qsG38hmGU7St9W11NgiXeXOlG6odR9MdxnA4RrIgcSfhE_m6-CqyAEgcZ_bpoiR0N_crLiMZ3wdEB3UyT-lHb9wIb7h6BFkMRsZLKmhC4EEJfVS0EGhEIw94k3r54xc5Jtc_2TTPRBbafgG_JErsDjZuJZ2NqB1o-5Fpnc55bUX9-C-x7ONsv9nPuxbloI" charset="UTF-8"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
@@ -83,12 +83,13 @@ ol li{margin-bottom:6px}
 @media(max-width:640px){.c2{grid-template-columns:1fr}.kpi .v{font-size:22px}main{padding:10px}}
 @media print{nav,header .hctl,.btn{display:none}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 <header>
   <div class="logo">
     <svg width="38" height="38" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="#fff" stroke-width="3"/><path d="M20 8 a12 12 0 1 1 -10.4 6" fill="none" stroke="#a5d6a7" stroke-width="3.5" stroke-linecap="round"/><path d="M7 10 l3 5 l5 -2.5" fill="none" stroke="#a5d6a7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 23 q5 -10 12 -8 q-2 8 -12 8z" fill="#fff"/></svg>
-    <div>BIOCÍRCULO S.A.S<small>Programación diaria · Flota · Inventario · v3</small></div>
+    <div>BIOCÍRCULO S.A.S<small>Programación diaria · Flota · Inventario · v3.3</small></div>
   </div>
   <div class="sp"></div>
   <div class="hctl">
@@ -142,7 +143,7 @@ ol li{margin-bottom:6px}
     <form class="f" id="fSol">
       <label>Fecha de recolección<input type="date" name="fecha" required></label>
       <label>Promotora<select name="promotora" id="solPromo" required></select></label>
-      <label style="grid-column:span 2">Proveedor (escriba nombre o NIT)<input name="prov" id="solProv" list="dlProv" required autocomplete="off" placeholder="Buscar proveedor de la promotora..."></label>
+      <label style="grid-column:span 2">Proveedor<select name="prov" id="solProv" required><option value="">Seleccione un proveedor...</option></select><button class="btn sm sec2" type="button" id="btnAddProv" style="margin-top:5px;align-self:flex-start">➕ Agregar proveedor nuevo</button></label>
       <label>Material principal<select name="material" id="solMat" required></select></label>
       <label>Kg estimados<input type="number" name="kgEst" min="1" step="1" required></label>
       <label>Pacas / bultos aprox.<input type="number" name="pacas" min="0" step="1"></label>
@@ -154,7 +155,6 @@ ol li{margin-bottom:6px}
       <label style="grid-column:1/-1">Observaciones<textarea name="obs" rows="2"></textarea></label>
       <div class="row"><button class="btn" type="submit">Enviar solicitud</button><span class="muted" id="solMsg"></span></div>
     </form>
-    <datalist id="dlProv"></datalist>
   </div>
   <div class="card" style="margin-top:12px">
     <h3>Solicitudes registradas</h3>
@@ -201,6 +201,7 @@ ol li{margin-bottom:6px}
 <section class="sec" id="s-cargue">
   <div class="alert">Registre aquí el <b>kg cargado donde el proveedor</b> y el <b>peso de báscula</b> al llegar a planta. El peso de báscula alimenta automáticamente el inventario diario.</div>
   <div class="fil"><label>Estado<select id="cgEst"><option value="act">Programadas / en ruta / cargadas</option><option value="">Todas</option><option value="Recibida en planta">Recibidas en planta</option></select></label></div>
+  <div class="card" style="margin-bottom:12px"><h3>📎 Importar reporte de báscula</h3><p class="muted">Adjunte un archivo Excel o CSV. El sistema busca las columnas <b>Remisión</b> y <b>Peso neto</b>; también puede usar la placa como respaldo. Los registros coincidentes quedan como Recibidos en planta y actualizan inventario.</p><div class="row"><input type="file" id="fileBascula" accept=".xlsx,.xls,.csv"><button class="btn" type="button" id="btnBascula">Procesar reporte</button><span id="basMsg" class="muted"></span></div><div id="basPrev" class="tw" style="display:none;margin-top:10px;max-height:240px"></div></div>
   <div class="card"><div class="tw" style="max-height:600px"><table id="tCargue"></table></div></div>
 </section>
 
@@ -227,7 +228,7 @@ ol li{margin-bottom:6px}
 <!-- ============ CONDUCTOR ============ -->
 <section class="sec" id="s-cond">
   <div class="card">
-    <div class="fil"><label>Placa<select id="cdPlaca"></select></label><span class="muted">Enlace directo para cada conductor: <code id="cdLink"></code></span></div>
+    <div class="fil"><label>Placa<select id="cdPlaca"></select></label><span class="muted">Enlace directo: <code id="cdLink"></code></span><button class="btn sm sec2" id="cdCopy" type="button">📋 Copiar enlace</button><button class="btn sm b" id="cdOpen" type="button">↗ Abrir enlace</button></div>
     <div id="cdBox"></div>
   </div>
 </section>
@@ -375,8 +376,9 @@ function vehLabel(v){ return `${v.placa} · ${v.tipo}${v.cap?' · '+fk(v.cap)+' 
 
 /* ================= PROVEEDORES ================= */
 const provKey=p=>`${p.n} | ${p.c}`;
-function provsDe(promo){ return PROV_BASE.filter(p=>!promo||p.p===promo); }
-function findProv(txt){ txt=String(txt||'').trim(); return PROV_BASE.find(p=>provKey(p)===txt)||PROV_BASE.find(p=>p.c===txt)||PROV_BASE.find(p=>p.n.toUpperCase()===txt.toUpperCase()); }
+function proveedores(){const ext=(cfg().proveedores||[]).filter(p=>!p.eliminado);const all=PROV_BASE.concat(ext);const seen=new Set();return all.filter(p=>{const k=p.c+'|'+p.p;if(seen.has(k))return false;seen.add(k);return true;});}
+function provsDe(promo){ return proveedores().filter(p=>!promo||p.p===promo); }
+function findProv(txt){ txt=String(txt||'').trim(); return proveedores().find(p=>provKey(p)===txt)||proveedores().find(p=>p.c===txt)||proveedores().find(p=>p.n.toUpperCase()===txt.toUpperCase()); }
 
 /* ================= ROLES ================= */
 const qs=new URLSearchParams(location.search);
@@ -453,12 +455,14 @@ function renderPanel(){
 /* ================= SOLICITUDES ================= */
 function prepSolForm(){
   const sp=$('#solPromo'); const prev=sp.value;
-  opts(sp,PROMOTORAS); if(ROL==='promotora'&&PROMOTORAS.includes(ROL_NOM)){sp.value=ROL_NOM;sp.disabled=false;sp.style.pointerEvents='none';sp.tabIndex=-1;} else if(prev)sp.value=prev;
+  opts(sp,PROMOTORAS); if(ROL==='promotora'&&PROMOTORAS.includes(ROL_NOM)){sp.value=ROL_NOM;sp.disabled=false;sp.style.pointerEvents='none';sp.tabIndex=-1;sp.title='Promotora definida por el enlace';} else if(prev)sp.value=prev;
   fillProvList(); const sm=$('#solMat'); const pm=sm.value; opts(sm,mats()); if(pm)sm.value=pm;
   const f=$('#fSol'); if(!f.fecha.value)f.fecha.value=fecha();
 }
 function promoSolicitud(){return (ROL==='promotora'&&PROMOTORAS.includes(ROL_NOM))?ROL_NOM:$('#solPromo').value;}
-function fillProvList(){ $('#dlProv').innerHTML=provsDe(promoSolicitud()).map(p=>`<option value="${esc(provKey(p))}">`).join(''); }
+function fillProvList(){ const sel=$('#solProv'),prev=sel.value,promo=promoSolicitud(),lista=provsDe(promo).sort((a,b)=>a.n.localeCompare(b.n)); sel.innerHTML='<option value="">Seleccione un proveedor'+(promo?' de '+esc(promo):'')+'...</option>'+lista.map(p=>`<option value="${esc(provKey(p))}">${esc(p.n)} · ${esc(p.c)}</option>`).join(''); if(lista.some(p=>provKey(p)===prev))sel.value=prev; }
+function modalAgregarProveedor(){const promo=promoSolicitud();if(!promo)return toast('Seleccione la promotora');modal(`<h3>➕ Agregar proveedor</h3><form class="f" id="fAddProv"><label style="grid-column:1/-1">Nombre / Razón social<input name="nombre" required placeholder="Nombre del proveedor"></label><label>NIT / Cédula<input name="nit" required inputmode="numeric" placeholder="Ej: 901234567"></label><label>Promotora<input name="promo" value="${esc(promo)}" readonly></label><div class="row"><button class="btn" type="submit">Guardar proveedor</button><button class="btn sec2" type="button" data-close>Cancelar</button></div></form>`);$('#fAddProv').addEventListener('submit',e=>{e.preventDefault();const f=e.target,n=f.nombre.value.trim().toUpperCase(),c=f.nit.value.trim().replace(/[^0-9A-Za-z-]/g,'');if(!n||!c)return toast('Nombre y NIT son obligatorios');if(proveedores().some(p=>p.c===c&&p.p===promo))return toast('Ese NIT ya existe para '+promo);const conf=Object.assign({},cfg());conf.proveedores=Array.isArray(conf.proveedores)?conf.proveedores.slice():[];conf.proveedores.push({c,n,p:promo,creado:Date.now()});upsert('config',conf);closeModal();fillProvList();$('#solProv').value=provKey({c,n,p:promo});toast('Proveedor agregado y sincronizando con Google Sheets');});}
+$('#btnAddProv').addEventListener('click',modalAgregarProveedor);
 $('#solPromo').addEventListener('change',fillProvList);
 $('#fSol').addEventListener('submit',e=>{
   e.preventDefault(); const f=e.target; const p=findProv(f.prov.value);
@@ -506,20 +510,21 @@ function renderProg(){
   const P=solDia().filter(s=>s.estado==='Pendiente').sort((a,b)=>prio(b)-prio(a));
   const V=vehDisponiblesProg();
   $('#nPorProg').textContent='('+P.length+')';
-  $('#tPorProg').innerHTML='<tr><th>Proveedor</th><th class="num">Kg</th><th>Zona</th><th>Asignar vehículo</th><th>Hora</th><th></th></tr>'+(P.map(s=>`<tr style="background:${s.prioridad==='Urgente'?'#ffebee':'#fff'}"><td><span class="sem ${s.prioridad==='Urgente'?'rojo':'amarillo'}"><i></i>${s.prioridad==='Urgente'?'URGENTE SIN VEHÍCULO':'PENDIENTE'}</span><br><b>${esc(s.provNom)}</b><div class="muted">${esc(s.promotora)} · ${esc(s.material)} · disponible ${esc(s.franja||'--:--')} ${s.tipoReq?'· pide '+esc(s.tipoReq):''}</div></td><td class="num">${fk(s.kgEst)}</td><td>${esc(s.zona)}<div class="muted">${esc(s.franja)}</div></td><td><select data-v="${s.id}" style="max-width:210px"><option value="">— Seleccione —</option>${V.map(v=>{const lib=v.cap?v.cap-cargaVeh(v.id):null;return `<option value="${v.id}">${esc(v.placa)} · ${esc(v.tipo)} · ${lib==null?'cap. ?':'libre '+fk(lib)+' kg'}</option>`;}).join('')}</select></td><td><input type="time" data-h="${s.id}" style="width:100px"></td><td><button class="btn sm" type="button" data-asig="${s.id}">Asignar</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">No hay solicitudes pendientes por programar 👍</td></tr>');
+  $('#tPorProg').innerHTML='<tr><th>Proveedor</th><th class="num">Kg</th><th>Zona</th><th>Asignar vehículo</th><th>Hora</th><th>N.º remisión</th><th></th></tr>'+(P.map(s=>`<tr style="background:${s.prioridad==='Urgente'?'#ffebee':'#fff'}"><td><span class="sem ${s.prioridad==='Urgente'?'rojo':'amarillo'}"><i></i>${s.prioridad==='Urgente'?'URGENTE SIN VEHÍCULO':'PENDIENTE'}</span><br><b>${esc(s.provNom)}</b><div class="muted">${esc(s.promotora)} · ${esc(s.material)} · disponible ${esc(s.franja||'--:--')} ${s.tipoReq?'· pide '+esc(s.tipoReq):''}</div></td><td class="num">${fk(s.kgEst)}</td><td>${esc(s.zona)}<div class="muted">${esc(s.franja)}</div></td><td><select data-v="${s.id}" style="max-width:210px"><option value="">— Seleccione —</option>${V.map(v=>{const lib=v.cap?v.cap-cargaVeh(v.id):null;return `<option value="${v.id}">${esc(v.placa)} · ${esc(v.tipo)} · ${lib==null?'cap. ?':'libre '+fk(lib)+' kg'}</option>`;}).join('')}</select></td><td><input type="time" data-h="${s.id}" style="width:100px"></td><td><input data-r="${s.id}" placeholder="Remisión" style="width:105px" required></td><td><button class="btn sm" type="button" data-asig="${s.id}">Asignar</button></td></tr>`).join('')||'<tr><td colspan="7" class="muted">No hay solicitudes pendientes por programar 👍</td></tr>');
   const D=solDia().filter(s=>s.vehId&&s.estado!=='Cancelada');
   const vs=flota().filter(v=>D.some(s=>s.vehId===v.id));
-  $('#progVeh').innerHTML=vs.length?vs.map(v=>{const X=D.filter(s=>s.vehId===v.id).sort((a,b)=>String(a.horaProg).localeCompare(String(b.horaProg)));const kg=X.reduce((a,s)=>a+n0(s.kgEst),0);const p=v.cap?kg/v.cap*100:0;return `<div class="card" style="margin-bottom:8px;padding:10px"><div class="row" style="justify-content:space-between"><b>🚚 ${esc(v.placa)} · ${esc(v.tipo)} <span class="sem verde"><i></i>PROGRAMADO</span></b><span class="pill ${eClass(estadoVeh(v))}">${esc(estadoVeh(v))}</span></div><div class="muted">${esc(v.cond)}${v.aux?' · Aux: '+esc(v.aux):''}</div><div class="hbar"><span class="t"><div class="${p>100?'o':''}" style="width:${Math.min(100,p)}%"></div></span><span class="val">${fk(kg)} / ${v.cap?fk(v.cap):'?'} kg</span></div><table>${X.map(s=>`<tr><td style="width:55px">${esc(s.horaProg||'--:--')}</td><td>${esc(s.provNom)}<div class="muted">${esc(s.zona)} · ${esc(s.material)}</div></td><td class="num">${fk(s.kgEst)}</td><td><span class="pill ${pClass(s.estado)}">${esc(s.estado)}</span></td><td>${s.estado==='Programada'?`<button class="btn sm sec2" type="button" data-des="${s.id}" title="Quitar asignación">✕</button>`:''}</td></tr>`).join('')}</table></div>`;}).join(''):'<p class="muted">Aún no hay vehículos programados para esta fecha.</p>';
+  $('#progVeh').innerHTML=vs.length?vs.map(v=>{const X=D.filter(s=>s.vehId===v.id).sort((a,b)=>String(a.horaProg).localeCompare(String(b.horaProg)));const kg=X.reduce((a,s)=>a+n0(s.kgEst),0);const p=v.cap?kg/v.cap*100:0;return `<div class="card" style="margin-bottom:8px;padding:10px"><div class="row" style="justify-content:space-between"><b>🚚 ${esc(v.placa)} · ${esc(v.tipo)} <span class="sem verde"><i></i>PROGRAMADO</span></b><span class="pill ${eClass(estadoVeh(v))}">${esc(estadoVeh(v))}</span></div><div class="muted">${esc(v.cond)}${v.aux?' · Aux: '+esc(v.aux):''}</div><div class="hbar"><span class="t"><div class="${p>100?'o':''}" style="width:${Math.min(100,p)}%"></div></span><span class="val">${fk(kg)} / ${v.cap?fk(v.cap):'?'} kg</span></div><table>${X.map(s=>`<tr><td style="width:55px">${esc(s.horaProg||'--:--')}</td><td>${esc(s.provNom)}<div class="muted">${esc(s.zona)} · ${esc(s.material)} · Rem. <b>${esc(s.remision||'PENDIENTE')}</b></div></td><td class="num">${fk(s.kgEst)}</td><td><span class="pill ${pClass(s.estado)}">${esc(s.estado)}</span></td><td>${s.estado==='Programada'?`<button class="btn sm sec2" type="button" data-des="${s.id}" title="Quitar asignación">✕</button>`:''}</td></tr>`).join('')}</table></div>`;}).join(''):'<p class="muted">Aún no hay vehículos programados para esta fecha.</p>';
 }
 const prio=s=>({'Urgente':3,'Alta':2,'Normal':1})[s.prioridad]||1;
-$('#tPorProg').addEventListener('click',e=>{const b=e.target.closest('[data-asig]');if(!b)return;const id=b.dataset.asig;const vid=$(`[data-v="${id}"]`).value;if(!vid){toast('Seleccione un vehículo');return;}asignar(id,vid,$(`[data-h="${id}"]`).value);});
+$('#tPorProg').addEventListener('click',e=>{const b=e.target.closest('[data-asig]');if(!b)return;const id=b.dataset.asig,vid=$(`[data-v="${id}"]`).value,rem=$(`[data-r="${id}"]`).value.trim();if(!vid)return toast('Seleccione un vehículo');if(!rem)return toast('Ingrese el número de remisión');asignar(id,vid,$(`[data-h="${id}"]`).value,rem);});
 $('#progVeh').addEventListener('click',e=>{const b=e.target.closest('[data-des]');if(!b)return;const s=S.solicitudes.find(x=>x.id===b.dataset.des);upsert('solicitudes',Object.assign({},s,{estado:'Pendiente',vehId:'',placa:'',horaProg:''}));});
-function asignar(id,vid,h){ const s=S.solicitudes.find(x=>x.id===id),v=vehById(vid); if(!s||!v)return; if(v.cap&&cargaVeh(vid)+n0(s.kgEst)>v.cap){toast(`Asignación bloqueada: ${v.placa} superaría ${fk(v.cap)} kg`);return;} upsert('solicitudes',Object.assign({},s,{estado:'Programada',vehId:vid,placa:v.placa,horaProg:h||''})); toast('Asignado a '+v.placa); }
+function asignar(id,vid,h,remision){ const x=S.solicitudes.find(q=>q.id===id),v=vehById(vid); if(!x||!v)return; if(!String(remision||'').trim())return toast('La remisión es obligatoria'); if(v.cap&&cargaVeh(vid)+n0(x.kgEst)>v.cap){toast(`Asignación bloqueada: ${v.placa} superaría ${fk(v.cap)} kg`);return;} upsert('solicitudes',Object.assign({},x,{estado:'Programada',vehId:vid,placa:v.placa,horaProg:h||'',remision:String(remision).trim()})); toast('Asignado a '+v.placa+' · Remisión '+remision); }
 $('#btnAuto').addEventListener('click',()=>{
   const P=solDia().filter(s=>s.estado==='Pendiente').sort((a,b)=>prio(b)-prio(a)||n0(b.kgEst)-n0(a.kgEst));
   const V=vehDisponiblesProg().filter(v=>v.cap>0); if(!P.length){toast('No hay pendientes');return;}
   const libre={}; V.forEach(v=>libre[v.id]=v.cap-cargaVeh(v.id)); let ok=0,no=0; const horaBase={};
   P.forEach(s=>{
+    const remEl=$(`[data-r="${s.id}"]`),rem=remEl?remEl.value.trim():String(s.remision||'').trim(); if(!rem){no++;return;}
     let cand=V.filter(v=>libre[v.id]>=n0(s.kgEst)&&(!s.tipoReq||v.tipo===s.tipoReq));
     if(!cand.length)cand=V.filter(v=>libre[v.id]>=n0(s.kgEst));
     // preferir vehiculo que ya va a la misma zona, luego el de menor capacidad libre suficiente
@@ -528,9 +533,9 @@ $('#btnAuto').addEventListener('click',()=>{
     const v=pool[0]; if(!v){no++;return;}
     libre[v.id]-=n0(s.kgEst); horaBase[v.id]=(horaBase[v.id]||0)+1;
     const base=(s.franja&&/^\d{2}:\d{2}$/.test(s.franja))?s.franja:'06:00'; const bm=Number(base.slice(0,2))*60+Number(base.slice(3)); const mins=Math.min(17*60,bm+(horaBase[v.id]-1)*90); const h=String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');
-    s.estado='Programada';s.vehId=v.id;s.placa=v.placa;s.horaProg=s.horaProg||h;s.updatedAt=Date.now();S.queue.push({t:'solicitudes',id:s.id});ok++;
+    s.estado='Programada';s.vehId=v.id;s.placa=v.placa;s.horaProg=s.horaProg||h;s.remision=rem;s.updatedAt=Date.now();S.queue.push({t:'solicitudes',id:s.id});ok++;
   });
-  save();push();render(); toast(`Programadas ${ok}${no?' · '+no+' sin cupo de capacidad':''}`);
+  save();push();render(); toast(`Programadas ${ok}${no?' · '+no+' sin programar (sin remisión o sin cupo)':''}`);
 });
 function textoProg(){ const D=solDia().filter(s=>s.vehId&&s.estado!=='Cancelada'); const vs=flota().filter(v=>D.some(s=>s.vehId===v.id));
   return `*PROGRAMACIÓN BIOCÍRCULO ${fecha()}*\n\n`+vs.map(v=>`🚚 *${v.placa}* (${v.tipo}) - ${v.cond}\n`+D.filter(s=>s.vehId===v.id).sort((a,b)=>String(a.horaProg).localeCompare(String(b.horaProg))).map(s=>`  • ${s.horaProg||'--:--'} ${s.provNom} - ${s.zona||''} ${s.dir||''} - ${s.material} ${fk(s.kgEst)} kg`).join('\n')).join('\n\n'); }
@@ -587,8 +592,14 @@ function regUbic(vid,estado,ubic,lat,lng){ const la=parseFloat(lat),ln=parseFloa
 function renderCargue(){
   const es=$('#cgEst').value;
   const L=solDia().filter(s=>s.vehId&&(es==='act'?['Programada','En ruta','Cargada'].includes(s.estado):(!es||s.estado===es))).sort((a,b)=>String(a.placa+a.horaProg).localeCompare(String(b.placa+b.horaProg)));
-  $('#tCargue').innerHTML='<tr><th>Vehículo</th><th>Hora</th><th>Proveedor</th><th>Material</th><th class="num">Kg est.</th><th>Estado</th><th>Kg cargado (campo)</th><th>Kg báscula (planta)</th><th class="num">Dif. vs est.</th><th>Acción</th></tr>'+(L.map(s=>{const d=kgCarg(s)?kgCarg(s)-n0(s.kgEst):null;return `<tr><td><b>${esc(s.placa)}</b></td><td>${esc(s.horaProg)}</td><td>${esc(s.provNom)}<div class="muted">${esc(s.promotora)}</div></td><td>${esc(s.material)}</td><td class="num">${fk(s.kgEst)}</td><td><span class="pill ${pClass(s.estado)}">${esc(s.estado)}</span></td><td><input type="number" min="0" data-kr="${s.id}" value="${n0(s.kgReal)||''}" style="width:100px"></td><td><input type="number" min="0" data-kb="${s.id}" value="${n0(s.kgBascula)||''}" style="width:100px"></td><td class="num" style="color:${d==null?'':d<0?'#c62828':'#2e7d32'}">${d==null?'':(d>0?'+':'')+fk(d)}</td><td class="row">${s.estado==='Programada'?`<button class="btn sm m" type="button" data-act="ruta" data-id="${s.id}">En ruta</button>`:''}<button class="btn sm a" type="button" data-act="carg" data-id="${s.id}">Cargado</button><button class="btn sm" type="button" data-act="rec" data-id="${s.id}">Recibido planta</button></td></tr>`;}).join('')||'<tr><td colspan="10" class="muted">Sin registros para esta fecha.</td></tr>');
+  $('#tCargue').innerHTML='<tr><th>Vehículo</th><th>Remisión</th><th>Hora</th><th>Proveedor</th><th>Material</th><th class="num">Kg est.</th><th>Estado</th><th>Kg cargado (campo)</th><th>Kg báscula (planta)</th><th class="num">Dif. vs est.</th><th>Acción</th></tr>'+(L.map(s=>{const d=kgCarg(s)?kgCarg(s)-n0(s.kgEst):null;return `<tr><td><b>${esc(s.placa)}</b></td><td><b>${esc(s.remision||'—')}</b></td><td>${esc(s.horaProg)}</td><td>${esc(s.provNom)}<div class="muted">${esc(s.promotora)}</div></td><td>${esc(s.material)}</td><td class="num">${fk(s.kgEst)}</td><td><span class="pill ${pClass(s.estado)}">${esc(s.estado)}</span></td><td><input type="number" min="0" data-kr="${s.id}" value="${n0(s.kgReal)||''}" style="width:100px"></td><td><input type="number" min="0" data-kb="${s.id}" value="${n0(s.kgBascula)||''}" style="width:100px"></td><td class="num" style="color:${d==null?'':d<0?'#c62828':'#2e7d32'}">${d==null?'':(d>0?'+':'')+fk(d)}</td><td class="row">${s.estado==='Programada'?`<button class="btn sm m" type="button" data-act="ruta" data-id="${s.id}">En ruta</button>`:''}<button class="btn sm a" type="button" data-act="carg" data-id="${s.id}">Cargado</button><button class="btn sm" type="button" data-act="rec" data-id="${s.id}">Recibido planta</button></td></tr>`;}).join('')||'<tr><td colspan="11" class="muted">Sin registros para esta fecha.</td></tr>');
 }
+function normalCab(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');}
+function numPeso(x){if(typeof x==='number')return x;let v=String(x||'').trim().replace(/\s/g,'');if(!v)return 0;if(v.includes(',')&&v.includes('.'))v=v.lastIndexOf(',')>v.lastIndexOf('.')?v.replace(/\./g,'').replace(',','.'):v.replace(/,/g,'');else if(v.includes(','))v=v.replace(',','.');const n=Number(v);return isFinite(n)?n:0;}
+function encontrarCol(headers,nombres){const h=headers.map(normalCab);for(const n of nombres){const i=h.findIndex(x=>x===n||x.includes(n));if(i>=0)return headers[i];}return null;}
+async function leerBascula(file){const ext=file.name.split('.').pop().toLowerCase();if(ext==='csv'){const txt=await file.text();const sep=(txt.split('\n')[0].match(/;/g)||[]).length>(txt.split('\n')[0].match(/,/g)||[]).length?';':',';const lines=txt.split(/\r?\n/).filter(Boolean),head=lines.shift().split(sep).map(x=>x.replace(/^"|"$/g,'').trim());return lines.map(l=>{const c=l.split(sep).map(x=>x.replace(/^"|"$/g,'').trim()),o={};head.forEach((h,i)=>o[h]=c[i]);return o;});}if(typeof XLSX==='undefined')throw new Error('No cargó el lector Excel. Verifique internet.');const buf=await file.arrayBuffer(),wb=XLSX.read(buf,{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{defval:''});}
+async function procesarBascula(){const file=$('#fileBascula').files[0],msg=$('#basMsg');if(!file){toast('Seleccione el reporte de báscula');return;}msg.textContent='Leyendo '+file.name+'…';try{const rows=await leerBascula(file);if(!rows.length)throw new Error('El archivo no contiene filas');const headers=Object.keys(rows[0]),cRem=encontrarCol(headers,['remision','nremision','numeroremision','documento','tiquete']),cNeto=encontrarCol(headers,['pesoneto','neto','kgnetos','peso']),cPlaca=encontrarCol(headers,['placa','vehiculo']);if(!cNeto||(!cRem&&!cPlaca))throw new Error('No se identificaron columnas. Se requiere Peso neto y Remisión o Placa.');let ok=0,no=0;const prev=[];rows.forEach(r=>{const rem=String(cRem?r[cRem]:'').trim(),placa=String(cPlaca?r[cPlaca]:'').trim().toUpperCase(),kg=numPeso(r[cNeto]);if(kg<=0){no++;return;}let sol=null;if(rem)sol=S.solicitudes.find(x=>String(x.remision||'').trim()===rem);if(!sol&&placa)sol=S.solicitudes.filter(x=>x.placa===placa&&!['Cancelada'].includes(x.estado)).sort((a,b)=>n0(b.updatedAt)-n0(a.updatedAt))[0];if(!sol){no++;prev.push({rem,placa,kg,estado:'Sin coincidencia'});return;}Object.assign(sol,{kgBascula:kg,kgReal:n0(sol.kgReal)||kg,estado:'Recibida en planta',horaPlanta:Date.now(),archivoBascula:file.name,updatedAt:Date.now()});S.queue.push({t:'solicitudes',id:sol.id});regUbic(sol.vehId,'Disponible','Planta Biocírculo','','');ok++;prev.push({rem:sol.remision||rem,placa:sol.placa,kg,estado:'Actualizado'});});save();push();render();msg.textContent=`${ok} descargue(s) actualizados · ${no} fila(s) sin aplicar`;$('#basPrev').style.display='block';$('#basPrev').innerHTML='<table><tr><th>Remisión</th><th>Placa</th><th>Kg netos</th><th>Resultado</th></tr>'+prev.slice(0,100).map(x=>`<tr><td>${esc(x.rem)}</td><td>${esc(x.placa)}</td><td class="num">${fk(x.kg)}</td><td>${esc(x.estado)}</td></tr>`).join('')+'</table>';toast('Reporte de báscula procesado');}catch(e){msg.textContent='Error: '+e.message;toast('No se pudo procesar el reporte');}}
+$('#btnBascula').addEventListener('click',procesarBascula);
 $('#cgEst').addEventListener('change',renderCargue);
 $('#tCargue').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const s=S.solicitudes.find(x=>x.id===b.dataset.id);if(!s)return;
   const kr=n0($(`[data-kr="${s.id}"]`).value),kb=n0($(`[data-kb="${s.id}"]`).value);
@@ -628,18 +639,20 @@ $('#tInvMov').addEventListener('click',e=>{const b=e.target.closest('[data-delin
 /* ================= CONDUCTOR ================= */
 function renderCond(){
   const sel=$('#cdPlaca'); if(!sel.options.length){opts(sel,flota().map(v=>({v:v.id,t:v.placa+' · '+v.cond})));}
-  if(ROL==='conductor'&&ROL_PLACA){const v=flota().find(x=>x.placa===ROL_PLACA);if(v)sel.value=v.id;sel.disabled=true;}
+  if(ROL==='conductor'&&ROL_PLACA){const v=flota().find(x=>x.placa===ROL_PLACA);if(v){sel.value=v.id;sel.disabled=true;}else{sel.disabled=false;toast('La placa del enlace no existe. Seleccione una unidad.');}}
   const v=vehById(sel.value); if(!v){$('#cdBox').innerHTML='<p class="muted">Placa no encontrada.</p>';return;}
-  $('#cdLink').textContent='?rol=conductor&placa='+v.placa;
+  const linkConductor=new URL(location.href);linkConductor.search='';linkConductor.searchParams.set('rol','conductor');linkConductor.searchParams.set('placa',v.placa);$('#cdLink').textContent=linkConductor.href;$('#cdCopy').dataset.url=linkConductor.href;$('#cdOpen').dataset.url=linkConductor.href;
   const X=solDia().filter(s=>s.vehId===v.id&&s.estado!=='Cancelada').sort((a,b)=>String(a.horaProg).localeCompare(String(b.horaProg)));
   const u=ultimaUbic(v.id);
   $('#cdBox').innerHTML=`<div class="row" style="justify-content:space-between"><div><span class="pl" style="font-size:22px;font-weight:800">${esc(v.placa)}</span> <span class="pill ${eClass(estadoVeh(v))}">${esc(estadoVeh(v))}</span><div class="muted">${esc(v.cond)} · ${esc(v.tipo)}</div></div><div class="muted">Último reporte: ${u?fechaHora(u.ts):'—'}</div></div>
   <div class="row" style="margin:12px 0">${EST_VEH.filter(e=>e!=='Inactivo').map(e=>`<button class="btn sm ${e==='Mantenimiento'?'r':e==='Disponible'?'':'m'}" type="button" data-cde="${e}">${e}</button>`).join('')}</div>
   <p class="muted" id="cdGps">Cada botón registra el estado y, si el celular lo permite, la ubicación GPS.</p>
-  <h3>Mis servicios de hoy (${X.length})</h3>${X.map(s=>`<div class="card" style="margin-bottom:8px;padding:10px"><div class="row" style="justify-content:space-between"><b>${esc(s.horaProg||'--:--')} · ${esc(s.provNom)}</b><span class="pill ${pClass(s.estado)}">${esc(s.estado)}</span></div><div class="muted">${esc(s.dir)} ${esc(s.zona)} · Disponible ${esc(s.franja||'--:--')}<br>${esc(s.material)} · ${fk(s.kgEst)} kg est. ${s.obs?'· '+esc(s.obs):''}</div>${s.dir?`<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.dir+' '+s.zona)}">🧭 Navegar</a>`:''}
+  <h3>Mis servicios de hoy (${X.length})</h3>${X.map(s=>`<div class="card" style="margin-bottom:8px;padding:10px"><div class="row" style="justify-content:space-between"><b>${esc(s.horaProg||'--:--')} · ${esc(s.provNom)}</b><span class="pill ${pClass(s.estado)}">${esc(s.estado)}</span></div><div class="muted">${esc(s.dir)} ${esc(s.zona)} · Disponible ${esc(s.franja||'--:--')}<br>${esc(s.material)} · ${fk(s.kgEst)} kg est. · Remisión <b>${esc(s.remision||'—')}</b> ${s.obs?'· '+esc(s.obs):''}</div>${s.dir?`<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.dir+' '+s.zona)}">🧭 Navegar</a>`:''}
   ${['Programada','En ruta'].includes(s.estado)?`<div class="row" style="margin-top:6px"><input type="number" min="1" placeholder="Kg cargados" data-cdk="${s.id}" style="width:130px"><button class="btn sm a" type="button" data-cdc="${s.id}">Registrar cargue</button></div>`:''}</div>`).join('')||'<p class="muted">No tiene servicios programados para esta fecha.</p>'}`;
 }
 $('#cdPlaca').addEventListener('change',renderCond);
+$('#cdCopy').addEventListener('click',e=>{const u=e.currentTarget.dataset.url;if(!u)return;navigator.clipboard.writeText(u).then(()=>toast('Enlace copiado')).catch(()=>prompt('Copie el enlace:',u));});
+$('#cdOpen').addEventListener('click',e=>{const u=e.currentTarget.dataset.url;if(u)window.open(u,'_blank','noopener');});
 $('#cdBox').addEventListener('click',e=>{
   const v=vehById($('#cdPlaca').value);
   const b=e.target.closest('[data-cde]'); if(b){ const est=b.dataset.cde; const fin=(la,ln)=>{regUbic(v.id,est,'',la,ln);toast('Estado: '+est);};
@@ -693,7 +706,7 @@ async function push(){
 async function pull(){
   const url=(cfg().url&&String(cfg().url).includes('/exec'))?cfg().url:SYNC_URL;
   try{ const res=await fetch(url,{method:'GET',cache:'no-store',redirect:'follow'}); if(!res.ok)throw new Error('HTTP '+res.status); const txt=await res.text(); let d; try{d=JSON.parse(txt.replace(/^\uFEFF/,''));}catch(pe){throw new Error('Respuesta no JSON: '+txt.slice(0,120));} if(!d||!d.tables)throw new Error('Respuesta sin tables');
-    let ch=false; TABLES.forEach(t=>{ (d.tables[t]||[]).forEach(r=>{ norm(r); if(t==='config'){r.url=SYNC_URL;if(typeof r.metas==='string'){try{r.metas=JSON.parse(r.metas);}catch(e){r.metas={};}}} const i=S[t].findIndex(x=>x.id===r.id); if(i<0){S[t].push(r);ch=true;} else if(n0(r.updatedAt)>n0(S[t][i].updatedAt)){S[t][i]=r;ch=true;} }); });
+    let ch=false; TABLES.forEach(t=>{ (d.tables[t]||[]).forEach(r=>{ norm(r); if(t==='config'){r.url=SYNC_URL;if(typeof r.metas==='string'){try{r.metas=JSON.parse(r.metas);}catch(e){r.metas={};}}if(typeof r.proveedores==='string'){try{r.proveedores=JSON.parse(r.proveedores);}catch(e){r.proveedores=[];}}} const i=S[t].findIndex(x=>x.id===r.id); if(i<0){S[t].push(r);ch=true;} else if(n0(r.updatedAt)>n0(S[t][i].updatedAt)){S[t][i]=r;ch=true;} }); });
     if(ch){save();render();} setSync('● En línea · '+new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}));
     if(S.queue.length)push();
   }catch(e){ console.error('SYNC PULL',e); setSync('● Sin conexión con la hoja',false); toast('Error de lectura: '+(e&&e.message?e.message:'conexión bloqueada por el navegador')); }
