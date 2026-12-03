@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Biocírculo · Programación y Flota en Línea v2</title>
+<title>Biocírculo · Programación y Flota en Línea v3</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script type="text/javascript" src="https://me.kes.v2.scr.kaspersky-labs.com/7EA5E9BB-55E1-4C31-9C21-4943DDFED2E4/main.js?attr=veiFYOEjr-1jlOAivVQ2c_3bWS2yDkR4-4oXi9OW5DE2wJimeBMjuAcfqVdPVBKusSIARlEXiMbo4HmMyEE2xyTBgrDoyinqoilPzSmctdiaMoLxR0hTdYwWlu8wXf3Cf2Vh5TspBjEr4gtHco9q1YkjnwGRiZcJOUcdsdnHjPhECx8TXaakp-PigUK7RHwwjP7RJxI52uuj0eQ5ya3dxQUZRqLgvxB1b55fgIOtfzIW30Z7s7IpdCxqhsv3LHVyesqDwfoh592Z-5n355kU6o-9CEboGEZ2j13kSiEi3H13JTxVzb3wrGAa8olRKS7DkpDKK6XwoGtPeOFr4R_ihjvEopQgxxXydoymZ5RBjrSsAsxB3Ke5DXzGSYNWloWg" charset="UTF-8"></script><script type="text/javascript" src="https://me.kes.v2.scr.kaspersky-labs.com/7EA5E9BB-55E1-4C31-9C21-4943DDFED2E4/main.js?attr=sY8-3pIAVCXYN1EZLR8MaOEzR4NaxZGypHdR-9dW4WH4JAhkD5Y-l8CAxqD8fzxz06kjJtjpR4bGtTreYqN0RF5w9GFOR8GB01Xtf3MOlIp59sisWW2CSZHmz4b61Gu2PFi7kINbFM6cita6LctAxED2K42OHGvjAQ81M0rFUsL04qsG38hmGU7St9W11NgiXeXOlG6odR9MdxnA4RrIgcSfhE_m6-CqyAEgcZ_bpoiR0N_crLiMZ3wdEB3UyT-lHb9wIb7h6BFkMRsZLKmhC4EEJfVS0EGhEIw94k3r54xc5Jtc_2TTPRBbafgG_JErsDjZuJZ2NqB1o-5Fpnc55bUX9-C-x7ONsv9nPuxbloI" charset="UTF-8"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
@@ -88,7 +88,7 @@ ol li{margin-bottom:6px}
 <header>
   <div class="logo">
     <svg width="38" height="38" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="#fff" stroke-width="3"/><path d="M20 8 a12 12 0 1 1 -10.4 6" fill="none" stroke="#a5d6a7" stroke-width="3.5" stroke-linecap="round"/><path d="M7 10 l3 5 l5 -2.5" fill="none" stroke="#a5d6a7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 23 q5 -10 12 -8 q-2 8 -12 8z" fill="#fff"/></svg>
-    <div>BIOCÍRCULO S.A.S<small>Programación diaria · Flota · Inventario · v2</small></div>
+    <div>BIOCÍRCULO S.A.S<small>Programación diaria · Flota · Inventario · v3</small></div>
   </div>
   <div class="sp"></div>
   <div class="hctl">
@@ -257,10 +257,7 @@ ol li{margin-bottom:6px}
     </div>
   </div>
   <div class="card" style="margin-top:12px">
-    <h3>Gestión de flota
-➕ Agregar vehículo
-Puede agregar, editar o eliminar vehículos. No se permitirá eliminar un vehículo que tenga servicios activos.</h3>
-    <div class="tw"><table id="tFlotaCfg"></table></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">Gestión de flota</h3><button class="btn" type="button" id="btnAddVeh">➕ Agregar vehículo</button></div><div class="alert">Agregue, edite o elimine vehículos. No se permite eliminar una unidad con servicios activos. Los cambios se sincronizan con Google Sheets.</div><div class="tw"><table id="tFlotaCfg"></table></div>
   </div>
   <div class="card" style="margin-top:12px">
     <h3>Cómo ponerlo en línea (multiusuario y automático)</h3>
@@ -370,11 +367,7 @@ const eClass=e=>({'Disponible':'e-Disponible','En ruta a proveedor':'e-Ruta','Ca
 const CARGADO=['Cargada','Recibida en planta'];
 
 /* ================= FLOTA ================= */
-function flota(){
-  const base=FLOTA_BASE.map(b=>Object.assign({},b,S.vehiculos.find(v=>v.id===b.id)||{}));
-  const nuevos=S.vehiculos.filter(v=>!FLOTA_BASE.some(b=>b.id===v.id));
-  return base.concat(nuevos).filter(v=>!v.eliminado).sort((a,b)=>n0(a.n)-n0(b.n)||String(a.placa).localeCompare(String(b.placa)));
-}
+function flota(){const base=FLOTA_BASE.map(b=>Object.assign({},b,S.vehiculos.find(v=>v.id===b.id)||{}));const nuevos=S.vehiculos.filter(v=>!FLOTA_BASE.some(b=>b.id===v.id));return base.concat(nuevos).filter(v=>!v.eliminado).sort((a,b)=>n0(a.n)-n0(b.n)||String(a.placa).localeCompare(String(b.placa)));}
 function vehById(id){ return flota().find(v=>v.id===id); }
 function ultimaUbic(id){ let u=null; S.ubicaciones.forEach(x=>{if(x.vehId===id&&(!u||n0(x.ts)>n0(u.ts)))u=x;}); return u; }
 function estadoVeh(v){ if(String(v.estado).toUpperCase()==='INACTIVO')return 'Inactivo'; const u=ultimaUbic(v.id); return u&&u.estado?u.estado:'Disponible'; }
@@ -463,8 +456,8 @@ function prepSolForm(){
   opts(sp,PROMOTORAS); if(ROL==='promotora'&&PROMOTORAS.includes(ROL_NOM)){sp.value=ROL_NOM;sp.disabled=false;sp.style.pointerEvents='none';sp.tabIndex=-1;} else if(prev)sp.value=prev;
   fillProvList(); const sm=$('#solMat'); const pm=sm.value; opts(sm,mats()); if(pm)sm.value=pm;
   const f=$('#fSol'); if(!f.fecha.value)f.fecha.value=fecha();
-  function promoSolicitud(){return (ROL==='promotora'&&PROMOTORAS.includes(ROL_NOM))?ROL_NOM:$('#solPromo').value;}
 }
+function promoSolicitud(){return (ROL==='promotora'&&PROMOTORAS.includes(ROL_NOM))?ROL_NOM:$('#solPromo').value;}
 function fillProvList(){ $('#dlProv').innerHTML=provsDe(promoSolicitud()).map(p=>`<option value="${esc(provKey(p))}">`).join(''); }
 $('#solPromo').addEventListener('change',fillProvList);
 $('#fSol').addEventListener('submit',e=>{
@@ -473,7 +466,7 @@ $('#fSol').addEventListener('submit',e=>{
   const kg=n0(f.kgEst.value); if(kg<=0){ $('#solMsg').textContent='⚠ Kg estimados debe ser mayor a 0.'; return; }
   const promo=promoSolicitud(); if(!promo||p.p!==promo){$('#solMsg').textContent='⚠ Seleccione un proveedor asignado a '+promo+'.';return;}
   upsert('solicitudes',{id:uid(),fecha:f.fecha.value,promotora:promo,provCod:p.c,provNom:p.n,material:f.material.value,kgEst:kg,pacas:n0(f.pacas.value),zona:f.zona.value.trim(),dir:f.dir.value.trim(),contacto:'',franja:f.franja.value,prioridad:f.prioridad.value,tipoReq:f.tipoReq.value,obs:f.obs.value.trim(),estado:'Pendiente',vehId:'',placa:'',horaProg:'',kgReal:0,kgBascula:0,creado:Date.now()});
-  const fe=f.fecha.value; f.reset(); f.fecha.value=fe; prepSolForm(); $('#solMsg').textContent='✔ Solicitud enviada '+new Date().toLocaleTimeString('es-CO'); toast('Solicitud registrada');
+  const fe=f.fecha.value; f.reset(); f.fecha.value=fe; prepSolForm(); $('#solMsg').textContent='✔ Solicitud registrada. Sincronizando con Google Sheets…'; toast('Solicitud registrada'); setTimeout(async()=>{await push();await pull();$('#solMsg').textContent='✔ Solicitud enviada y sincronizada '+new Date().toLocaleTimeString('es-CO');},300);
 });
 function solFiltradas(){
   const pr=ROL==='promotora'?ROL_NOM:$('#lsPromo').value, es=$('#lsEst').value, q=$('#lsQ').value.trim().toUpperCase();
@@ -656,219 +649,14 @@ $('#cdBox').addEventListener('click',e=>{
 
 /* ================= CONFIG ================= */
 function renderCfg(){
-  const f=$('#fCfg'),c=cfg();
-  f.metaDef.value=c.metaDef;
-  f.metaDia.value=(c.metas||{})[fecha()]!=null?c.metas[fecha()]:'';
-  f.mats.value=c.mats;
-  f.url.value=c.url||'';
-
-  $('#tFlotaCfg').innerHTML=
-  '<tr><th>#</th><th>Placa</th><th>Transportador</th><th>Conductor</th><th>Auxiliar</th><th>Tipo</th><th>Cap. kg</th><th>Pacas</th><th>Sellos</th><th>Estado</th><th>Acciones</th></tr>'+
-  flota().map(v=>`<tr>
-    <td>${v.n||''}</td>
-    <td><input data-fp="${v.id}" value="${esc(v.placa)}" style="width:85px"></td>
-    <td><input data-ftr="${v.id}" value="${esc(v.transp||'')}"></td>
-    <td><input data-fco="${v.id}" value="${esc(v.cond||'')}"></td>
-    <td><input data-fau="${v.id}" value="${esc(v.aux||'')}"></td>
-    <td><select data-ft="${v.id}">
-      ${['CAMION','CAMIONETA','TRACTOMULA','SIN DEFINIR'].map(t=>`<option ${t===v.tipo?'selected':''}>${t}</option>`).join('')}
-    </select></td>
-    <td><input type="number" min="0" data-fc="${v.id}" value="${v.cap||''}" style="width:85px"></td>
-    <td><input data-fpa="${v.id}" value="${esc(v.pacas||'')}" style="width:60px"></td>
-    <td><input data-fse="${v.id}" value="${esc(v.sellos||'')}" style="width:70px"></td>
-    <td><select data-fe="${v.id}">
-      ${['ACTIVO','INACTIVO'].map(t=>`<option ${t===v.estado?'selected':''}>${t}</option>`).join('')}
-    </select></td>
-    <td>
-      <div class="row">
-        <button class="btn sm" data-fs="${v.id}" type="button">Guardar</button>
-        <button class="btn sm r" data-fd="${v.id}" type="button">Eliminar</button>
-      </div>
-    </td>
-  </tr>`).join('');
-
-  const pl={};
-  flota().forEach(v=>pl[v.placa]=(pl[v.placa]||0)+1);
-  const dq=[];
-  Object.entries(pl).filter(x=>x[1]>1)
-    .forEach(x=>dq.push(`Placa <b>${x[0]}</b> aparece ${x[1]} veces.`));
-
-  const sc=flota().filter(v=>!v.cap);
-  if(sc.length) dq.push(`${sc.length} vehículo(s) sin capacidad: <b>${sc.map(v=>v.placa).join(', ')}</b>.`);
-
-  $('#dq').innerHTML=dq.map(x=>'• '+x).join('<br>')||'Sin alertas.';
+ const f=$('#fCfg'),c=cfg();f.metaDef.value=c.metaDef;f.metaDia.value=(c.metas||{})[fecha()]!=null?c.metas[fecha()]:'';f.mats.value=c.mats;f.url.value=c.url||'';
+ $('#tFlotaCfg').innerHTML='<tr><th>#</th><th>Placa</th><th>Transportador</th><th>Conductor</th><th>Auxiliar</th><th>Tipo</th><th>Cap. kg</th><th>Pacas</th><th>Sellos</th><th>Estado</th><th>Acciones</th></tr>'+flota().map(v=>`<tr><td>${v.n||''}</td><td><input data-fp="${v.id}" value="${esc(v.placa)}" style="width:85px;text-transform:uppercase"></td><td><input data-ftr="${v.id}" value="${esc(v.transp||'')}"></td><td><input data-fco="${v.id}" value="${esc(v.cond||'')}"></td><td><input data-fau="${v.id}" value="${esc(v.aux||'')}"></td><td><select data-ft="${v.id}">${['CAMION','CAMIONETA','TRACTOMULA','SIN DEFINIR'].map(t=>`<option ${t===v.tipo?'selected':''}>${t}</option>`).join('')}</select></td><td><input type="number" min="0" data-fc="${v.id}" value="${v.cap||''}" style="width:85px"></td><td><input data-fpa="${v.id}" value="${esc(v.pacas||'')}" style="width:60px"></td><td><input data-fse="${v.id}" value="${esc(v.sellos||'')}" style="width:70px"></td><td><select data-fe="${v.id}">${['ACTIVO','INACTIVO'].map(t=>`<option ${t===v.estado?'selected':''}>${t}</option>`).join('')}</select></td><td><div class="row"><button class="btn sm" data-fs="${v.id}" type="button">Guardar</button><button class="btn sm r" data-fd="${v.id}" type="button">Eliminar</button></div></td></tr>`).join('');
+ const pl={};flota().forEach(v=>pl[v.placa]=(pl[v.placa]||0)+1);const dq=[];Object.entries(pl).filter(x=>x[1]>1).forEach(x=>dq.push(`Placa <b>${x[0]}</b> aparece ${x[1]} veces.`));const sc=flota().filter(v=>!v.cap);if(sc.length)dq.push(`${sc.length} vehículo(s) sin capacidad: <b>${sc.map(v=>v.placa).join(', ')}</b>.`);$('#dq').innerHTML=dq.map(x=>'• '+x).join('<br>')||'Sin alertas.';
 }
-  function guardarVehiculo(id){
-  const a=vehById(id)||{};
-
-  const r=Object.assign({},a,{
-    id:id,
-    n:a.n||Math.max(0,...flota().map(v=>n0(v.n)))+1,
-    placa:$(`[data-fp="${id}"]`).value.trim().toUpperCase(),
-    transp:$(`[data-ftr="${id}"]`).value.trim(),
-    cond:$(`[data-fco="${id}"]`).value.trim(),
-    aux:$(`[data-fau="${id}"]`).value.trim(),
-    tipo:$(`[data-ft="${id}"]`).value,
-    cap:Math.max(0,n0($(`[data-fc="${id}"]`).value)),
-    pacas:$(`[data-fpa="${id}"]`).value.trim(),
-    sellos:$(`[data-fse="${id}"]`).value.trim(),
-    estado:$(`[data-fe="${id}"]`).value,
-    eliminado:false
-  });
-
-  if(!r.placa){
-    toast('La placa es obligatoria');
-    return;
-  }
-
-  if(flota().some(v=>v.id!==id && v.placa.toUpperCase()===r.placa)){
-    toast('La placa ya existe');
-    return;
-  }
-
-  upsert('vehiculos',r);
-  toast('Vehículo guardado');
-}
-$function modalAgregarVehiculo(){
-  modal(`
-    <h3>➕ Agregar vehículo</h3>
-
-    <form class="f" id="fAddVeh">
-      <label>
-        Placa
-        <input name="placa" required style="text-transform:uppercase">
-      </label>
-
-      <label>
-        Transportador
-        <input name="transp">
-      </label>
-
-      <label>
-        Conductor
-        <input name="cond" required>
-      </label>
-
-      <label>
-        Auxiliar
-        <input name="aux">
-      </label>
-
-      <label>
-        Tipo
-        <select name="tipo">
-          <option>CAMION</option>
-          <option>CAMIONETA</option>
-          <option>TRACTOMULA</option>
-          <option>SIN DEFINIR</option>
-        </select>
-      </label>
-
-      <label>
-        Capacidad en kg
-        <input type="number" name="cap" min="0" required>
-      </label>
-
-      <label>
-        Pacas
-        <input name="pacas">
-      </label>
-
-      <label>
-        Sellos
-        <input name="sellos">
-      </label>
-
-      <label>
-        Estado
-        <select name="estado">
-          <option>ACTIVO</option>
-          <option>INACTIVO</option>
-        </select>
-      </label>
-
-      <div class="row">
-        <button class="btn" type="submit">
-          Agregar y sincronizar
-        </button>
-
-        <button class="btn sec2" type="button" data-close>
-          Cancelar
-        </button>
-      </div>
-    </form>
-  `);
-
-  $('#fAddVeh').addEventListener('submit',e=>{
-    e.preventDefault();
-
-    const f=e.target;
-    const placa=f.placa.value.trim().toUpperCase();
-
-    if(!placa){
-      toast('La placa es obligatoria');
-      return;
-    }
-
-    if(flota().some(v=>v.placa.toUpperCase()===placa)){
-      toast('Ya existe un vehículo con la placa '+placa);
-      return;
-    }
-
-    const nuevo={
-      id:'VN'+uid(),
-      n:Math.max(0,...flota().map(v=>n0(v.n)))+1,
-      placa:placa,
-      transp:f.transp.value.trim(),
-      cond:f.cond.value.trim(),
-      aux:f.aux.value.trim(),
-      tipo:f.tipo.value,
-      cap:Math.max(0,n0(f.cap.value)),
-      pacas:f.pacas.value.trim(),
-      sellos:f.sellos.value.trim(),
-      estado:f.estado.value,
-      eliminado:false
-    };
-
-    upsert('vehiculos',nuevo);
-    closeModal();
-    toast('Vehículo agregado y sincronizando');
-  });
-}
-  $('#btnAddVeh').addEventListener('click',modalAgregarVehiculo);
-$('#tFlotaCfg').addEventListener('click',e=>{
-  const guardar=e.target.closest('[data-fs]');
-
-  if(guardar){
-    guardarVehiculo(guardar.dataset.fs);
-    return;
-  }
-
-  const eliminar=e.target.closest('[data-fd]');
-  if(!eliminar) return;
-
-  const id=eliminar.dataset.fd;
-  const v=vehById(id);
-
-  const serviciosActivos=S.solicitudes.filter(s=>
-    s.vehId===id &&
-    !['Recibida en planta','Cancelada'].includes(s.estado)
-  );
-
-  if(serviciosActivos.length){
-    toast('No se puede eliminar: el vehículo tiene '+serviciosActivos.length+' servicio(s) activo(s)');
-    return;
-  }
-
-  if(confirm('¿Eliminar el vehículo '+v.placa+' de la flota?')){
-    upsert('vehiculos',Object.assign({},v,{
-      eliminado:true,
-      estado:'INACTIVO'
-    }));
-
-    toast('Vehículo eliminado y sincronizando');
-  }
-});
+function guardarVehiculo(id){const a=vehById(id)||{};const r=Object.assign({},a,{id,n:a.n||Math.max(0,...flota().map(v=>n0(v.n)))+1,placa:$(`[data-fp="${id}"]`).value.trim().toUpperCase(),transp:$(`[data-ftr="${id}"]`).value.trim(),cond:$(`[data-fco="${id}"]`).value.trim(),aux:$(`[data-fau="${id}"]`).value.trim(),tipo:$(`[data-ft="${id}"]`).value,cap:Math.max(0,n0($(`[data-fc="${id}"]`).value)),pacas:$(`[data-fpa="${id}"]`).value.trim(),sellos:$(`[data-fse="${id}"]`).value.trim(),estado:$(`[data-fe="${id}"]`).value,eliminado:false});if(!r.placa)return toast('La placa es obligatoria');if(flota().some(v=>v.id!==id&&v.placa.toUpperCase()===r.placa))return toast('La placa ya existe');upsert('vehiculos',r);toast('Vehículo guardado y sincronizando');}
+function modalAgregarVehiculo(){modal(`<h3>➕ Agregar vehículo</h3><form class="f" id="fAddVeh"><label>Placa<input name="placa" required style="text-transform:uppercase"></label><label>Transportador<input name="transp"></label><label>Conductor<input name="cond" required></label><label>Auxiliar<input name="aux"></label><label>Tipo<select name="tipo"><option>CAMION</option><option>CAMIONETA</option><option>TRACTOMULA</option><option>SIN DEFINIR</option></select></label><label>Capacidad kg<input type="number" name="cap" min="0" required></label><label>Pacas<input name="pacas"></label><label>Sellos<input name="sellos"></label><label>Estado<select name="estado"><option>ACTIVO</option><option>INACTIVO</option></select></label><div class="row"><button class="btn" type="submit">Agregar y sincronizar</button><button class="btn sec2" type="button" data-close>Cancelar</button></div></form>`);$('#fAddVeh').addEventListener('submit',e=>{e.preventDefault();const f=e.target,placa=f.placa.value.trim().toUpperCase();if(!placa)return toast('La placa es obligatoria');if(flota().some(v=>v.placa.toUpperCase()===placa))return toast('La placa ya existe');upsert('vehiculos',{id:'VN'+uid(),n:Math.max(0,...flota().map(v=>n0(v.n)))+1,placa,transp:f.transp.value.trim(),cond:f.cond.value.trim(),aux:f.aux.value.trim(),tipo:f.tipo.value,cap:Math.max(0,n0(f.cap.value)),pacas:f.pacas.value.trim(),sellos:f.sellos.value.trim(),estado:f.estado.value,eliminado:false});closeModal();toast('Vehículo agregado y sincronizando');});}
+$('#fCfg').addEventListener('submit',e=>{e.preventDefault();const f=e.target;const c=Object.assign({},cfg());c.metaDef=Math.max(0,n0(f.metaDef.value));c.metas=Object.assign({},c.metas||{});if(f.metaDia.value!=='')c.metas[fecha()]=Math.max(0,n0(f.metaDia.value));else delete c.metas[fecha()];c.mats=f.mats.value.split(',').map(s=>s.trim()).filter(Boolean).join(', ')||MATS_DEF.join(', ');c.url=f.url.value.trim();upsert('config',c);toast('Configuración guardada');if(c.url)pull();});
+$('#btnAddVeh').addEventListener('click',modalAgregarVehiculo);$('#tFlotaCfg').addEventListener('click',e=>{const g=e.target.closest('[data-fs]');if(g)return guardarVehiculo(g.dataset.fs);const d=e.target.closest('[data-fd]');if(!d)return;const id=d.dataset.fd,v=vehById(id),act=S.solicitudes.filter(x=>x.vehId===id&&!['Recibida en planta','Cancelada'].includes(x.estado));if(act.length)return toast('No se puede eliminar: tiene '+act.length+' servicio(s) activo(s)');if(confirm(`¿Eliminar ${v.placa} de la flota?`)){upsert('vehiculos',Object.assign({},v,{eliminado:true,estado:'INACTIVO'}));toast('Vehículo eliminado y sincronizando');}});
 $('#btnExp').addEventListener('click',()=>descargar(JSON.stringify(S,null,1),'respaldo_biocirculo_'+hoyISO()+'.json','application/json'));
 $('#fileImp').addEventListener('change',e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.solicitudes)throw 0;S=Object.assign(blank(),d);save();render();toast('Respaldo importado');}catch(x){toast('Archivo inválido');}};r.readAsText(fl);});
 $('#btnDemo').addEventListener('click',()=>{ if(!confirm('Se agregarán solicitudes de ejemplo para la fecha seleccionada. ¿Continuar?'))return; demo(); });
